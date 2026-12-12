@@ -53,17 +53,31 @@ jobs:
             sleep 1
           done
 
-          curl -sf --write-out " HTTP %{http_code}" \
-            "http://localhost:3000/api?username=chamika-u&show_icons=true&theme=github_dark&include_all_commits=true&count_private=true&hide_border=true&bg_color=0d1117&title_color=58a6ff&icon_color=58a6ff&text_color=c9d1d9" \
-            -o "$OUT_DIR/stats.svg" \
-            && echo "— Generated stats.svg" \
-            || echo "Warning: failed to generate stats.svg (see HTTP status above)"
+          STATS_TMP="$(mktemp)"
+          if curl -sf --max-time 60 \
+            "http://localhost:3000/api?username=chamika-u&show_icons=true&theme=github_dark&hide_border=true&bg_color=0d1117&title_color=58a6ff&icon_color=58a6ff&text_color=c9d1d9" \
+            -o "$STATS_TMP" \
+            && grep -q '<svg' "$STATS_TMP" \
+            && ! grep -q 'Something went wrong' "$STATS_TMP"; then
+            mv "$STATS_TMP" "$OUT_DIR/stats.svg"
+            echo "— Generated stats.svg"
+          else
+            rm -f "$STATS_TMP"
+            echo "Warning: stats.svg generation failed; keeping the previous version"
+          fi
 
-          curl -sf --write-out " HTTP %{http_code}" \
+          LANGS_TMP="$(mktemp)"
+          if curl -sf --max-time 60 \
             "http://localhost:3000/api/top-langs?username=chamika-u&layout=compact&langs_count=8&theme=github_dark&hide_border=true&bg_color=0d1117&title_color=58a6ff&text_color=c9d1d9" \
-            -o "$OUT_DIR/top-langs.svg" \
-            && echo "— Generated top-langs.svg" \
-            || echo "Warning: failed to generate top-langs.svg (see HTTP status above)"
+            -o "$LANGS_TMP" \
+            && grep -q '<svg' "$LANGS_TMP" \
+            && ! grep -q 'Something went wrong' "$LANGS_TMP"; then
+            mv "$LANGS_TMP" "$OUT_DIR/top-langs.svg"
+            echo "— Generated top-langs.svg"
+          else
+            rm -f "$LANGS_TMP"
+            echo "Warning: top-langs.svg generation failed; keeping the previous version"
+          fi
 
       - name: Generate streak SVG
         env:
@@ -74,6 +88,22 @@ jobs:
           node .github/scripts/generate-streak.mjs > "$OUT_DIR/streak.svg" \
             && echo "— Generated streak.svg" \
             || echo "Warning: failed to generate streak.svg"
+
+      - name: Generate contribution graph SVG
+        env:
+          PAT_1: ${{ secrets.PAT_1 || secrets.GH_TOKEN || github.token }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+          OUT_DIR: ${{ github.workspace }}/assets
+        run: |
+          TMP_GRAPH="$OUT_DIR/contribution-graph.svg.tmp"
+          if node .github/scripts/generate-contribution-graph.mjs > "$TMP_GRAPH" \
+            && grep -q '<svg' "$TMP_GRAPH"; then
+            mv "$TMP_GRAPH" "$OUT_DIR/contribution-graph.svg"
+            echo "— Generated contribution-graph.svg"
+          else
+            rm -f "$TMP_GRAPH"
+            echo "Warning: failed to generate contribution-graph.svg; keeping the previous version"
+          fi
 
       - name: Generate trophies SVG
         env:

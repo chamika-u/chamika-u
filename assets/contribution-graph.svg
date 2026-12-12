@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="150" viewBox="0 0 800 150" role="img" aria-label="GitHub contribution graph">
+  <title>GitHub Contributions</title>
+  <desc>The contribution calendar will be generated automatically on the next stats update.</desc>
+  <rect width="800" height="150" rx="6" fill="#0d1117"/>
+  <text x="400" y="78" text-anchor="middle" font-family="'Segoe UI', Ubuntu, sans-serif" font-size="14" fill="#8b949e">Contribution graph refreshes automatically</text>
+</svg>

@@ -78,7 +78,7 @@ status      : Open to collaborations & opportunities 🟢
 
 <div align="center">
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=chamika-u&bg_color=0d1117&color=58a6ff&line=58a6ff&point=f0f6fc&area=true&area_color=58a6ff&hide_border=true" width="100%" alt="Contribution Graph"/>
+<img src="./assets/contribution-graph.svg" width="100%" alt="Contribution Graph"/>
 
 </div>
 
